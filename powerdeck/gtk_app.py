@@ -117,7 +117,7 @@ class MainWindow(Adw.ApplicationWindow):
         self.edit_btn = Gtk.Button(icon_name="document-edit-symbolic", tooltip_text=_("Edit"), sensitive=False)
         self.edit_btn.connect("clicked", lambda *_a: self._edit(self.selected))
         self.history_btn = Gtk.ToggleButton(icon_name="powerdeck-history-symbolic",
-                                            tooltip_text=_("Temperature and frequency history"))
+                                            tooltip_text=_("History: temperature, frequency, battery"))
         self.history_btn.connect("toggled", lambda b: self.history.toggle(b.get_active()))
         header.pack_start(new_btn)
         header.pack_start(self.edit_btn)

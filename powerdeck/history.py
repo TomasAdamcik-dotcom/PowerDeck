@@ -1,4 +1,5 @@
-"""CPU temperature and frequency over time, with the active profile, for the history graph.
+"""CPU temperature, CPU frequency and battery charge over time, with the active profile, for the
+history graph.
 
 The guard records one line every INTERVAL_S to ``~/.local/state/powerdeck/history.csv`` and keeps
 KEEP_S of it. Reading, gaps, profile switches and axis ticks are pure functions, tested without
@@ -16,7 +17,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from . import cpu, engine, paths
-from .status import read_cpu_temp
+from .status import read_battery, read_cpu_temp
 
 log = logging.getLogger(__name__)
 
@@ -24,7 +25,10 @@ INTERVAL_S = 20
 KEEP_S = 7 * 24 * 3600
 PRUNE_EVERY_S = 6 * 3600
 MAX_GAP_S = 3 * INTERVAL_S  # longer without a line (suspended, logged out): the graph breaks
-FIELDS = ("ts", "temp_c", "freq_mhz", "profile")
+FIELDS = ("ts", "temp_c", "freq_mhz", "profile", "battery_pct", "battery_state")
+OLD_FIELDS = 4  # lines written before the battery columns existed
+BATTERY_STATES = ("Charging", "Discharging", "Full", "Not charging")
+PLUGGED = ("Charging", "Full", "Not charging")  # on power ("Not charging" = held at a charge limit)
 
 
 @dataclass
@@ -33,6 +37,8 @@ class Point:
     temp_c: float | None
     freq_mhz: float | None
     profile: str  # "" = no profile active
+    battery_pct: float | None = None  # None: no battery
+    battery_state: str | None = None  # one of BATTERY_STATES
 
 
 def history_file() -> Path:
@@ -43,10 +49,11 @@ def take(now: float | None = None) -> Point:
     """One reading of this machine (sysfs only, no root)."""
     avg, _hw = cpu.read_freqs()
     temp = read_cpu_temp()
+    pct, state = read_battery()
     return Point(time.time() if now is None else now,
                  None if temp is None else round(temp, 1),
                  None if avg is None else round(avg),
-                 engine.active_profile() or "")
+                 engine.active_profile() or "", pct, state)
 
 
 def append(p: Point, path: Path | None = None) -> None:
@@ -58,7 +65,8 @@ def append(p: Point, path: Path | None = None) -> None:
         if new:
             w.writerow(FIELDS)
         w.writerow([f"{p.ts:.0f}", "" if p.temp_c is None else f"{p.temp_c:g}",
-                    "" if p.freq_mhz is None else f"{p.freq_mhz:g}", p.profile])
+                    "" if p.freq_mhz is None else f"{p.freq_mhz:g}", p.profile,
+                    "" if p.battery_pct is None else f"{p.battery_pct:g}", p.battery_state or ""])
 
 
 def _num(s: str) -> float | None:
@@ -76,11 +84,14 @@ def read(path: Path | None = None, since: float | None = None) -> list[Point]:
     try:
         with open(path, newline="", encoding="utf-8", errors="replace") as f:
             for row in csv.reader(f):
-                if len(row) != len(FIELDS) or (ts := _num(row[0])) is None:
+                if len(row) not in (OLD_FIELDS, len(FIELDS)) or (ts := _num(row[0])) is None:
                     continue  # header or a damaged line
                 if since is not None and ts < since:
                     continue
-                out.append(Point(ts, _num(row[1]), _num(row[2]), row[3]))
+                pct, state = (_num(row[4]), row[5]) if len(row) == len(FIELDS) else (None, None)
+                out.append(Point(ts, _num(row[1]), _num(row[2]), row[3],
+                                 pct if pct is not None and 0 <= pct <= 100 else None,
+                                 state if state in BATTERY_STATES else None))
     except OSError:
         return []
     out.sort(key=lambda p: p.ts)
@@ -117,6 +128,20 @@ def segments(points: list[Point], max_gap: float = MAX_GAP_S) -> list[list[Point
 def profile_marks(points: list[Point]) -> list[tuple[float, str]]:
     """(time, new profile) wherever the active profile differs from the line before."""
     return [(b.ts, b.profile) for a, b in zip(points, points[1:]) if a.profile != b.profile]
+
+
+def plugged_spans(points: list[Point], max_gap: float = MAX_GAP_S) -> list[tuple[float, float]]:
+    """(start, end) of the stretches on power: from a plugged-in reading to the next reading,
+    merged; a gap longer than ``max_gap`` ends a stretch (nothing is known in between)."""
+    out: list[tuple[float, float]] = []
+    for a, b in zip(points, points[1:]):
+        if a.battery_state not in PLUGGED or b.ts - a.ts > max_gap:
+            continue
+        if out and out[-1][1] == a.ts:
+            out[-1] = (out[-1][0], b.ts)
+        else:
+            out.append((a.ts, b.ts))
+    return out
 
 
 def nice_step(span: float, target: int = 5) -> float:

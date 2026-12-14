@@ -36,15 +36,19 @@ if a.history:
     import time
     from powerdeck import history
     now = time.time()
-    for i in range(6 * 180):  # 6 h every 20 s, a gap (suspend) and three profile switches
+    battery = 92.0
+    for i in range(6 * 180):  # 6 h every 20 s, a gap (suspend), three profile switches, charging at the end
         ts = now - 6 * 3600 + i * 20
         if 400 <= i < 460:
             continue
         prof = "Default" if i < 300 else "Rucksack" if i < 700 else "RemoteWork"
         base = 48 if prof == "Default" else 64 if prof == "Rucksack" else 55
+        plugged = i >= 900
+        battery = min(100.0, battery + 0.12) if plugged else max(5.0, battery - 0.08)
         history.append(history.Point(ts, round(base + 6 * math.sin(i / 25) + (i % 7) * 0.4, 1),
                                      round((1300 if prof == "Rucksack" else 2400) + 700 * math.sin(i / 11)),
-                                     prof))
+                                     prof, round(battery),
+                                     ("Full" if battery >= 100 else "Charging") if plugged else "Discharging"))
 from gi.repository import GLib, Gtk  # noqa: E402
 
 app = gtk_app.App()

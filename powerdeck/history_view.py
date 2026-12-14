@@ -1,7 +1,10 @@
-"""History graph: CPU temperature and CPU frequency over time, profile switches as vertical lines.
+"""History graph: CPU temperature, CPU frequency and battery charge over time, profile switches as
+vertical lines.
 
-Two panels on one shared time axis (two units would need two y-scales in one panel, which
-misleads), each with one line; a profile switch is a dashed line through both, with its name.
+Stacked panels on one shared time axis (different units would need several y-scales in one panel,
+which misleads), each with one line; the battery panel shades the stretches on power and is left
+out when nothing recorded a battery. A profile switch is a dashed line through all panels, with its
+name.
 Hovering shows the values at that moment. Data comes from ``history`` (recorded by the guard).
 """
 from __future__ import annotations
@@ -19,9 +22,13 @@ from . import cpu, history  # noqa: E402
 from .i18n import _  # noqa: E402
 
 RANGES = ((3600, "1 hour"), (6 * 3600, "6 hours"), (24 * 3600, "24 hours"), (7 * 24 * 3600, "7 days"))
-# (light, dark) line colours: orange = temperature, blue = frequency (validated pair)
+# (light, dark) line colours: orange = temperature, blue = frequency, aqua = battery (validated set;
+# aqua is under 3:1 on the light surface, so each panel is named by its title, never by colour)
 TEMP_RGB = ((0xEB, 0x68, 0x34), (0xD9, 0x59, 0x26))
 FREQ_RGB = ((0x2A, 0x78, 0xD6), (0x39, 0x87, 0xE5))
+BATT_RGB = ((0x1B, 0xAF, 0x7A), (0x19, 0x9E, 0x70))
+BATTERY_STATE_TEXT = {"Charging": "charging", "Discharging": "discharging", "Full": "full",
+                      "Not charging": "on power, not charging"}
 LEFT, RIGHT, TOP, BOTTOM, GAP = 44, 12, 20, 22, 30
 
 
@@ -39,7 +46,7 @@ class HistoryGraph(Gtk.Box):
         self.range_dd.connect("notify::selected", lambda *_a: self.reload())
         top.append(self.range_dd)
         self.append(top)
-        self.area = Gtk.DrawingArea(content_height=320, hexpand=True, has_tooltip=True)
+        self.area = Gtk.DrawingArea(content_height=460, hexpand=True, has_tooltip=True)
         self.area.set_draw_func(self._draw)
         self.area.connect("query-tooltip", self._tooltip)
         motion = Gtk.EventControllerMotion()
@@ -61,10 +68,15 @@ class HistoryGraph(Gtk.Box):
         self.points = history.read(since=self.end - self.span)
         self.area.queue_draw()
 
+    @property
+    def has_battery(self) -> bool:
+        return any(p.battery_pct is not None for p in self.points)
+
     # -- geometry ----------------------------------------------------------------
-    def _panels(self, h: float) -> tuple[tuple[float, float], tuple[float, float]]:
-        ph = max(20.0, (h - TOP - BOTTOM - GAP) / 2)
-        return (TOP, ph), (TOP + ph + GAP, ph)
+    def _panels(self, h: float, n: int) -> tuple[list[float], float]:
+        """Top of each of ``n`` panels and their common height."""
+        ph = max(20.0, (h - TOP - BOTTOM - GAP * (n - 1)) / n)
+        return [TOP + i * (ph + GAP) for i in range(n)], ph
 
     def _x(self, ts: float, w: float) -> float:
         return LEFT + (ts - (self.end - self.span)) / self.span * (w - LEFT - RIGHT)
@@ -87,8 +99,12 @@ class HistoryGraph(Gtk.Box):
             return False
         lines = [time.strftime("%a %H:%M:%S", time.localtime(p.ts)),
                  _("CPU temperature") + ": " + ("–" if p.temp_c is None else f"{p.temp_c:.0f} °C"),
-                 _("CPU frequency") + ": " + ("–" if p.freq_mhz is None else f"{p.freq_mhz / 1000:.2f} GHz"),
-                 _("Profile") + ": " + (p.profile or _("none"))]
+                 _("CPU frequency") + ": " + ("–" if p.freq_mhz is None else f"{p.freq_mhz / 1000:.2f} GHz")]
+        if self.has_battery:
+            state = BATTERY_STATE_TEXT.get(p.battery_state)
+            lines.append(_("Battery") + ": " + ("–" if p.battery_pct is None else f"{p.battery_pct:.0f} %")
+                         + (f" ({_(state)})" if state else ""))
+        lines += [_("Profile") + ": " + (p.profile or _("none"))]
         tip.set_text("\n".join(lines))
         return True
 
@@ -108,7 +124,6 @@ class HistoryGraph(Gtk.Box):
         fg = area.get_color()
         ink = (fg.red, fg.green, fg.blue)
         muted, grid = (*ink, 0.6), (*ink, 0.12)
-        (t_y, ph), (f_y, _ph) = self._panels(h)
         start = self.end - self.span
         if not self.points:
             self._text(cr, w / 2, h / 2 - 8, _("No data yet: the PowerDeck guard records every 20 s."),
@@ -116,14 +131,20 @@ class HistoryGraph(Gtk.Box):
             return
         temps = [p.temp_c for p in self.points if p.temp_c is not None]
         freqs = [p.freq_mhz / 1000 for p in self.points if p.freq_mhz is not None]
-        panels = (
-            (t_y, _("CPU temperature (°C)"), history.axis_range(temps, 40, 80, 3), "{:g}°",
-             lambda p: p.temp_c, TEMP_RGB[dark]),
-            (f_y, _("CPU frequency (GHz)"), (0.0, max([*freqs, (self.hw_mhz or 0) / 1000, 1.0])), "{:g}",
-             lambda p: None if p.freq_mhz is None else p.freq_mhz / 1000, FREQ_RGB[dark]),
-        )
+        specs = [
+            (_("CPU temperature (°C)"), history.axis_range(temps, 40, 80, 3), "{:g}°",
+             lambda p: p.temp_c, TEMP_RGB[dark], []),
+            (_("CPU frequency (GHz)"), (0.0, max([*freqs, (self.hw_mhz or 0) / 1000, 1.0])), "{:g}",
+             lambda p: None if p.freq_mhz is None else p.freq_mhz / 1000, FREQ_RGB[dark], []),
+        ]
+        if self.has_battery:
+            specs.append((_("Battery (%) – shaded: on power"), (0.0, 100.0), "{:g}",
+                          lambda p: p.battery_pct, BATT_RGB[dark], history.plugged_spans(self.points)))
+        tops, ph = self._panels(h, len(specs))
+        panels = [(y0, *spec) for y0, spec in zip(tops, specs)]
+        t_y, bottom = tops[0], tops[-1] + ph
         cr.set_line_width(1)
-        for y0, title, (lo, hi), fmt, value, rgb in panels:
+        for y0, title, (lo, hi), fmt, value, rgb, shaded in panels:
             self._text(cr, LEFT, y0 - 17, title, muted, 9)
             y = lambda v, y0=y0, lo=lo, hi=hi: y0 + ph - (v - lo) / (hi - lo) * ph
             for tick in history.value_ticks(lo, hi, 4):
@@ -135,6 +156,10 @@ class HistoryGraph(Gtk.Box):
             cr.save()
             cr.rectangle(LEFT, y0, w - LEFT - RIGHT, ph)
             cr.clip()
+            cr.set_source_rgba(*_rgb(rgb, 0.14))  # stretches on power, under the line
+            for a, b in shaded:
+                cr.rectangle(self._x(a, w), y0, self._x(b, w) - self._x(a, w), ph)
+            cr.fill()
             cr.set_source_rgba(*_rgb(rgb))
             cr.set_line_width(2)
             for seg in history.segments(self.points):
@@ -147,8 +172,7 @@ class HistoryGraph(Gtk.Box):
                 cr.stroke()
             cr.restore()
             cr.set_line_width(1)
-        bottom = f_y + ph
-        # profile switches: dashed line through both panels, name at the top
+        # profile switches: dashed line through all panels, name at the top
         cr.set_dash([4, 3])
         for ts, name in history.profile_marks(self.points):
             x = round(self._x(ts, w)) + 0.5
@@ -175,7 +199,7 @@ class HistoryGraph(Gtk.Box):
             cr.move_to(round(x) + 0.5, t_y)
             cr.line_to(round(x) + 0.5, bottom)
             cr.stroke()
-            for y0, _t, (lo, hi), _f, value, rgb in panels:
+            for y0, _t, (lo, hi), _f, value, rgb, _s in panels:
                 if (v := value(p)) is not None:
                     cr.set_source_rgba(*_rgb(rgb))
                     cr.arc(x, y0 + ph - (v - lo) / (hi - lo) * ph, 4, 0, 6.3)
@@ -187,7 +211,7 @@ class HistoryPanel(Adw.PreferencesGroup):
     20 s while shown and costs nothing while hidden."""
 
     def __init__(self):
-        super().__init__(title=_("Temperature and frequency history"), visible=False)
+        super().__init__(title=_("History: temperature, frequency, battery"), visible=False)
         self.graph = HistoryGraph()
         self.add(self.graph)
         self._timer = 0
