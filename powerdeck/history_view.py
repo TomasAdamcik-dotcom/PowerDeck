@@ -73,7 +73,7 @@ class HistoryGraph(Gtk.Box):
         return any(p.battery_pct is not None for p in self.points)
 
     # -- geometry ----------------------------------------------------------------
-    def _panels(self, h: float, n: int) -> list[float]:
+    def _panels(self, h: float, n: int) -> tuple[list[float], float]:
         """Top of each of ``n`` panels and their common height."""
         ph = max(20.0, (h - TOP - BOTTOM - GAP * (n - 1)) / n)
         return [TOP + i * (ph + GAP) for i in range(n)], ph
