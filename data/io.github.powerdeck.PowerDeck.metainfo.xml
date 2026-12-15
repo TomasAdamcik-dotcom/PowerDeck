@@ -17,6 +17,15 @@
   <content_rating type="oars-1.1"/>
   <launchable type="desktop-id">io.github.powerdeck.PowerDeck.desktop</launchable>
   <releases>
+    <release version="1.2.0" date="2026-12-15">
+      <description>
+        <ul>
+          <li>The history graph shows the battery charge over time, with the time on power shaded</li>
+          <li>Install and go: opening PowerDeck right after installing starts the thermal and battery guard, no login needed</li>
+          <li>On GNOME the AppIndicator extension for the top-bar icon is installed with PowerDeck where the distribution packages it, and the window offers to turn it on</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.1.0" date="2026-11-17">
       <description>
         <ul>

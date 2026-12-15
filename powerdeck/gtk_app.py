@@ -16,7 +16,7 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw, Gdk, Gio, GLib, Gtk  # noqa: E402
 
-from . import backends, engine  # noqa: E402
+from . import backends, desktop, engine, session  # noqa: E402
 from .describe import Item, describe  # noqa: E402
 from .gtk_editor import ProfileEditor  # noqa: E402
 from .history_view import HistoryPanel  # noqa: E402
@@ -26,6 +26,7 @@ from .i18n import _  # noqa: E402
 from .logs import setup_logging  # noqa: E402
 from .monitor import Monitor  # noqa: E402
 from .profile import load_profiles  # noqa: E402
+from .runner import system_runner  # noqa: E402
 from .status import Status, profile_thermal_level, read_status  # noqa: E402
 from .tray import Tray  # noqa: E402
 
@@ -393,6 +394,7 @@ class App(Adw.Application):
         self._tray_active: str | None = None
         self._quitting = False
         self._switching = False
+        self._hinted = False  # the top-bar icon hint is shown once per run
 
     def do_startup(self):
         Adw.Application.do_startup(self)
@@ -410,6 +412,10 @@ class App(Adw.Application):
         if os.path.isdir(data):  # running from the source tree: the .deb installs icons to hicolor
             Gtk.IconTheme.get_for_display(Gdk.Display.get_default()).add_search_path(data)
         self._start_tray()
+        # right after installing, nothing runs until the next login: opening PowerDeck starts
+        # the guard (unless masked); at login the session starts it anyway
+        _in_background(lambda: session.ensure_guard(system_runner),
+                       lambda r: log.info("guard service: %s", r))
 
     def _start_tray(self):
         data = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data")
@@ -439,7 +445,40 @@ class App(Adw.Application):
     def _window(self) -> MainWindow:
         win = self._open_window() or MainWindow(self)
         win.present()
+        self._topbar_hint(win)
         return win
+
+    def _topbar_hint(self, win: MainWindow):
+        """GNOME without the AppIndicator extension shows no top-bar icon: say how to get it."""
+        if self.tray is not None or self._hinted or desktop.current() != desktop.GNOME:
+            return
+        self._hinted = True
+        uuid = session.appindicator_extension()
+        if uuid is None:
+            toast = Adw.Toast(title=_("Top-bar icon: install {}").format(session.appindicator_package()), timeout=0)
+        else:
+            toast = Adw.Toast(title=_("Top-bar icon: turn on the AppIndicator extension"),
+                              button_label=_("Turn on"), timeout=0)
+            toast.connect("button-clicked", lambda *_a: self._enable_appindicator(uuid))
+        win.toasts.add_toast(toast)
+
+    def _enable_appindicator(self, uuid: str):
+        def done(result):
+            rc, _out = result
+            if rc == 0:
+                GLib.timeout_add_seconds(3, self._retry_tray)  # the shell needs ~2 s to load it
+            elif (win := self._open_window()) is not None:
+                # GNOME only loads a newly installed extension after logging in again
+                win.toast(_("Log out and back in, then turn it on again."))
+        _in_background(lambda: system_runner(session.enable_extension(uuid)), done)
+
+    def _retry_tray(self):
+        if self.tray is None:
+            self._start_tray()
+        if (win := self._open_window()) is not None:
+            win.toast(_("Top-bar icon is on.") if self.tray is not None
+                      else _("Log out and back in to see the top-bar icon."))
+        return False
 
     def apply_profile(self, name: str):
         """Switch to ``name`` at once, without asking (Apply button, top-bar icon). From the

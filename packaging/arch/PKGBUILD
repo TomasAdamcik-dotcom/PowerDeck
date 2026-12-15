@@ -2,7 +2,7 @@
 # missing), or from the release tarball: makepkg -si
 # Maintainer: Tomas Adamcik <82325837+TomasAdamcik-dotcom@users.noreply.github.com>
 pkgname=powerdeck
-pkgver=1.1.0
+pkgver=1.2.0
 pkgrel=1
 pkgdesc="Laptop profiles for GNOME and Cinnamon"
 arch=(any)
@@ -12,7 +12,8 @@ depends=(python python-gobject python-cairo gtk4 libadwaita networkmanager polki
 optdepends=('power-profiles-daemon: power mode'
             'tuned-ppd: power mode'
             'libnotify: notifications'
-            'brightnessctl: display brightness')
+            'brightnessctl: display brightness'
+            'gnome-shell-extension-appindicator: top-bar icon on GNOME')
 backup=(etc/xdg/autostart/io.github.powerdeck.PowerDeck.desktop)
 install=powerdeck.install
 source=("PowerDeck-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")

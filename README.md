@@ -8,7 +8,7 @@ Linux workstation profiles for Ubuntu/GNOME. See [SPECIFICATION.md](SPECIFICATIO
 
 See also [future_improvements.md](future_improvements.md) (how to work more efficiently next time).
 
-## Status (v1.0 – in daily use on a ThinkPad T14s Gen 4)
+## Status (v1.2 – in daily use on a ThinkPad T14s Gen 4)
 
 Profiles for lid, auto-suspend, Wi‑Fi powersave, tethering priority, power mode, display timers/brightness/night light, Bluetooth, CPU limits and a temperature-regulated CPU power limit (Rucksack), whitelisted user-service tasks; thermal/battery guard that starts with the session (suspends on sustained overheating or at 15 % battery with the lid ignored, keeps RDP reachable); GTK4 app with profile editor and a top-bar icon; CLI; `.deb`, `.rpm` and Arch packages; optional profile switching without the admin password (`powerdeck no-password on`, see below). See [TODO.md](TODO.md) for what is left and the real-hardware checklist.
 
@@ -34,6 +34,20 @@ Used daily on **Ubuntu 26.04 with GNOME** (ThinkPad T14s Gen 4, Intel) and teste
 | GNOME or Cinnamon | idle/lock/display settings, the guard's screensaver handling, top-bar icon (GNOME: AppIndicator extension) | desktop sharing (RDP) restart: GNOME only; on KDE/Xfce only lid, Wi‑Fi and power mode would work |
 | Python 3.11+, GTK 4.10+, libadwaita 1.5+ | the app | Ubuntu 24.04+, Debian 13+, Fedora 40+, Mint 22+, Zorin OS 18 (not Debian 12, Zorin OS 17) |
 | CPU | turbo: Intel and AMD; temperature regulation: RAPL power limits (Intel), otherwise the max-frequency cap | |
+
+## Install and go
+
+Download the package for your system from [Releases](https://github.com/TomasAdamcik-dotcom/PowerDeck/releases) and install it:
+
+| System | Command |
+|---|---|
+| Ubuntu 24.04+, Zorin OS 18, Debian 13, Linux Mint 22 | `sudo apt install ./powerdeck_*_all.deb` |
+| Fedora 45 | `sudo dnf install ./powerdeck-*.noarch.rpm` |
+| Manjaro / Arch | `sudo pacman -U ./powerdeck-*-any.pkg.tar.zst` |
+
+Then open **PowerDeck** from the app menu. That starts the thermal and battery guard right away; from the next login on, the guard and the top-bar icon start by themselves (the guard can be turned off with `systemctl --user mask powerdeck-guard`). The first lid or CPU change asks for the admin password (see below to skip it).
+
+The top-bar icon on GNOME needs the AppIndicator extension: Ubuntu, Zorin OS and Mint have it already, the `.deb` and `.rpm` install it where it is missing (on Arch it is an optional dependency: `sudo pacman -S gnome-shell-extension-appindicator`). If it is installed but off, the window offers *Turn on*; an extension installed just now is only loaded after logging out and back in.
 
 ## Switch profiles without the admin password (optional, new in 1.1)
 
@@ -135,7 +149,7 @@ Headless, without GNOME, so logind acts on the lid itself. Result 2026-11-16 on 
 
 GNOME activates its screensaver when the lid closes (it does so instead of suspending, e.g. while an app such as Claude Desktop blocks suspend), and an active screensaver – locked or not – closes all **desktop sharing** RDP sessions and refuses new ones. Two ways around it:
 
-- **Desktop sharing (your running session):** the `RemoteWork`, `Travel` and `Rucksack` profiles turn the screen lock and idle blanking off, and the guard dismisses the screensaver the moment it appears. The guard must run: `systemctl --user enable --now powerdeck-guard` (installed by the `.deb`), or `python3 -m powerdeck.cli guard` from the repository. The RDP connection still drops once when the lid closes, but you can reconnect right away. While one of these profiles is active, anyone who opens the lid gets an unlocked desktop.
+- **Desktop sharing (your running session):** the `RemoteWork`, `Travel` and `Rucksack` profiles turn the screen lock and idle blanking off, and the guard dismisses the screensaver the moment it appears. The guard must run: the packages start it with every graphical session and opening PowerDeck starts it too (`powerdeck doctor` tells whether it runs); from the repository: `python3 -m powerdeck.cli guard`. The RDP connection still drops once when the lid closes, but you can reconnect right away. While one of these profiles is active, anyone who opens the lid gets an unlocked desktop.
 - **Desktop sharing is the tested way** (Ubuntu 26.04, ThinkPad T14s, 2026-11-16): connecting with the lid closed works and holds; a running connection drops once when the lid closes and reconnecting works right away. Gnome-shell closes the connection about 2 s before it reports the screensaver, so the guard can only recover, not prevent that drop.
 - **Remote Login** (a separate headless GNOME session, *Settings → System → Remote Desktop → Remote Login*, port 3389) would not depend on the lid at all, but on that laptop it never got past a black screen: after the RDP login, the GDM login screen's handover service needs 32–35 s to start and the system daemon gives up after 30 s ("Aborting handover"; see [Launchpad #2141992](https://bugs.launchpad.net/ubuntu/+source/gnome-remote-desktop/+bug/2141992)). Every failed attempt also leaves a login screen running (about 0.8 GB RAM each) until Remote Login is turned off. `powerdeck status` shows `remote_login: enabled/disabled` (read from the system unit, without a password prompt).
 

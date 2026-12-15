@@ -1,6 +1,6 @@
 # Fedora / RHEL package. Build: scripts/build-rpm.sh (in a Fedora container if rpmbuild is missing)
 Name:           powerdeck
-Version:        1.1.0
+Version:        1.2.0
 Release:        1%{?dist}
 Summary:        Laptop profiles for GNOME and Cinnamon
 License:        GPL-3.0-or-later
@@ -23,6 +23,8 @@ Requires:       dbus-daemon
 Recommends:     (tuned-ppd or power-profiles-daemon)
 Recommends:     libnotify
 Recommends:     brightnessctl
+# the top-bar icon on GNOME (Fedora does not ship it); only where GNOME Shell is installed
+Recommends:     (gnome-shell-extension-appindicator if gnome-shell)
 
 %description
 Switch laptop profiles (lid, suspend, Wi-Fi powersave, power mode, display,
@@ -77,6 +79,10 @@ fi
 /usr/share/icons/hicolor/symbolic/apps/powerdeck-history-symbolic.svg
 
 %changelog
+* Tue Dec 15 2026 Tomas Adamcik <82325837+TomasAdamcik-dotcom@users.noreply.github.com> - 1.2.0-1
+- Battery charge in the history graph
+- Opening PowerDeck starts the guard right after installing; top-bar icon extension recommended
+
 * Mon Nov 16 2026 Tomas Adamcik <82325837+TomasAdamcik-dotcom@users.noreply.github.com> - 1.1.0-1
 - First RPM: Fedora support (power mode through tuned-ppd), Cinnamon, powerdeck doctor
 - Optional profile switching without the admin password: powerdeck no-password on
