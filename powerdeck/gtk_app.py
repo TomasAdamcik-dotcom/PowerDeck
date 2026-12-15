@@ -14,9 +14,9 @@ import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Adw, Gdk, Gio, GLib, Gtk  # noqa: E402
+from gi.repository import Adw, Gdk, Gio, GLib, Gtk, Pango  # noqa: E402
 
-from . import backends, desktop, engine, session  # noqa: E402
+from . import __version__, backends, desktop, engine, session  # noqa: E402
 from .describe import Item, describe  # noqa: E402
 from .gtk_editor import ProfileEditor  # noqa: E402
 from .history_view import HistoryPanel  # noqa: E402
@@ -68,6 +68,29 @@ def _rows(listbox: Gtk.ListBox):
         row = row.get_next_sibling()
 
 
+class TitleWithVersion(Gtk.Box):
+    """Adw.WindowTitle look with the version after the name, in smaller dimmed text.
+
+    Adw.WindowTitle takes no markup, so the name and the version are two labels in one row.
+    """
+
+    def __init__(self):
+        super().__init__(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER)
+        name = Gtk.Box(spacing=6, halign=Gtk.Align.CENTER)
+        name.append(Gtk.Label(label="PowerDeck", css_classes=["heading"]))
+        self.version = Gtk.Label(label=__version__, css_classes=["caption", "dim-label"],
+                                 valign=Gtk.Align.BASELINE)
+        name.append(self.version)
+        self.append(name)
+        self.subtitle = Gtk.Label(css_classes=["caption", "dim-label"], visible=False,
+                                  ellipsize=Pango.EllipsizeMode.END)
+        self.append(self.subtitle)
+
+    def set_subtitle(self, text: str):
+        self.subtitle.set_label(text)
+        self.subtitle.set_visible(bool(text))
+
+
 class MainWindow(Adw.ApplicationWindow):
     def __init__(self, app):
         super().__init__(application=app, title="PowerDeck", default_width=900, default_height=620)
@@ -107,7 +130,7 @@ class MainWindow(Adw.ApplicationWindow):
     # -- layout ---------------------------------------------------------------
     def _build_sidebar(self, header: Adw.HeaderBar) -> Adw.NavigationPage:
         """Title bar (active profile, new/edit buttons) and the profile list."""
-        self.title = Adw.WindowTitle(title="PowerDeck")
+        self.title = TitleWithVersion()
         self.title.set_tooltip_markup(_help_markup(*STATUS_HELP["active"]))
         header.set_title_widget(self.title)
         self.listbox = Gtk.ListBox(css_classes=["navigation-sidebar"])
