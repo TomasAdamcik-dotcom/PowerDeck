@@ -14,7 +14,7 @@ if command -v makepkg >/dev/null && [ "$(id -u)" -ne 0 ]; then
 else
     # makepkg refuses root: build as an unprivileged user inside the container
     podman run --rm -v "$PWD/dist:/dist:Z" docker.io/manjarolinux/base:latest sh -c '
-        pacman -Sy --noconfirm -q --needed base-devel python >/dev/null 2>&1 &&
+        pacman -Syu --noconfirm -q --needed base-devel python >/dev/null 2>&1 &&
         useradd -m b && cp -r /dist/arch /home/b/arch && chown -R b /home/b/arch &&
         su b -c "cd ~/arch && makepkg -fd --noconfirm >/dev/null" && cp /home/b/arch/powerdeck-*.pkg.tar.* /dist/'
 fi
