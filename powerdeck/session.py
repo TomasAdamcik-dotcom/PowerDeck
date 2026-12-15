@@ -16,7 +16,8 @@ RUNNING, STARTED, MASKED, MISSING, FAILED = "running", "started", "masked", "mis
 
 # Ubuntu ships its own copy (enabled by default); Debian, Fedora and Arch package the upstream one
 APPINDICATOR_UUIDS = ("ubuntu-appindicators@ubuntu.com", "appindicatorsupport@rgcjonas.gmail.com")
-APPINDICATOR_PACKAGE = "gnome-shell-extension-appindicator"  # same name on Debian, Fedora, Arch
+APPINDICATOR_PACKAGE = "gnome-shell-extension-appindicator"  # Debian, Ubuntu 24.04, Fedora, Arch
+UBUNTU_EXTENSIONS_PACKAGE = "gnome-shell-ubuntu-extensions"  # Ubuntu 26.04+: the only one there
 
 
 def extension_dirs() -> list[Path]:
@@ -44,6 +45,22 @@ def appindicator_extension(dirs: list[Path] | None = None) -> str | None:
         if any((d / uuid).is_dir() for d in (dirs if dirs is not None else extension_dirs())):
             return uuid
     return None
+
+
+def appindicator_package(os_release: str | None = None) -> str:
+    """The package to install for the top-bar icon on this distribution."""
+    if os_release is None:
+        try:
+            os_release = Path("/etc/os-release").read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            os_release = ""
+    info = dict(line.split("=", 1) for line in os_release.splitlines() if "=" in line)
+    info = {k: v.strip().strip('"') for k, v in info.items()}
+    try:
+        major = int(info.get("VERSION_ID", "").split(".")[0])
+    except ValueError:
+        major = 0
+    return UBUNTU_EXTENSIONS_PACKAGE if info.get("ID") == "ubuntu" and major >= 26 else APPINDICATOR_PACKAGE
 
 
 def enable_extension(uuid: str) -> list[str]:

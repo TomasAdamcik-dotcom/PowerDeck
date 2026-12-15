@@ -28,8 +28,8 @@ License: GPL-3+
  version 3 can be found in the file /usr/share/common-licenses/GPL-3.
 COPYRIGHT
 chmod 0644 "$OUT/usr/share/doc/powerdeck/copyright"
-# Recommends: the top-bar icon needs an AppIndicator extension on GNOME (Ubuntu 26.04 ships it in
-# gnome-shell-ubuntu-extensions, Ubuntu 24.04 and Debian as gnome-shell-extension-appindicator);
+# Recommends: the top-bar icon needs an AppIndicator extension on GNOME (Debian and Ubuntu 24.04:
+# gnome-shell-extension-appindicator; Ubuntu 26.04 has only gnome-shell-ubuntu-extensions);
 # Cinnamon, KDE and Xfce satisfy the alternative themselves, so they never pull GNOME Shell in.
 cat > "$OUT/DEBIAN/control" <<CTL
 Package: powerdeck
@@ -38,7 +38,7 @@ Section: utils
 Priority: optional
 Architecture: all
 Depends: python3 (>= 3.11), python3-gi, python3-gi-cairo, gir1.2-gtk-4.0, gir1.2-adw-1, libglib2.0-bin, dbus-daemon, pkexec | policykit-1, network-manager
-Recommends: power-profiles-daemon, libnotify-bin, brightnessctl, dbus-bin, rfkill, gnome-shell-ubuntu-extensions | gnome-shell-extension-appindicator | cinnamon | plasma-workspace | xfce4-panel
+Recommends: power-profiles-daemon, libnotify-bin, brightnessctl, dbus-bin, rfkill, gnome-shell-extension-appindicator | gnome-shell-ubuntu-extensions | cinnamon | plasma-workspace | xfce4-panel
 Maintainer: Tomas Adamcik <82325837+TomasAdamcik-dotcom@users.noreply.github.com>
 Homepage: https://github.com/TomasAdamcik-dotcom/PowerDeck
 Description: Linux workstation profiles

@@ -455,7 +455,7 @@ class App(Adw.Application):
         self._hinted = True
         uuid = session.appindicator_extension()
         if uuid is None:
-            toast = Adw.Toast(title=_("Top-bar icon: install {}").format(session.APPINDICATOR_PACKAGE), timeout=0)
+            toast = Adw.Toast(title=_("Top-bar icon: install {}").format(session.appindicator_package()), timeout=0)
         else:
             toast = Adw.Toast(title=_("Top-bar icon: turn on the AppIndicator extension"),
                               button_label=_("Turn on"), timeout=0)

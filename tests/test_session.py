@@ -55,6 +55,13 @@ def test_start_failure_is_reported():
     assert session.ensure_guard(run) == session.FAILED
 
 
+def test_package_to_install_for_the_icon():
+    assert session.appindicator_package('ID=ubuntu\nVERSION_ID="26.04"\n') == "gnome-shell-ubuntu-extensions"
+    for release in ('ID=ubuntu\nVERSION_ID="24.04"\n', 'ID=zorin\nID_LIKE="ubuntu debian"\nVERSION_ID="18"\n',
+                    'ID=debian\nVERSION_ID="13"\n', 'ID=fedora\nVERSION_ID=45\n', 'ID=arch\n', ""):
+        assert session.appindicator_package(release) == "gnome-shell-extension-appindicator"
+
+
 def test_appindicator_extension_is_found(tmp_path):
     system, user = tmp_path / "sys", tmp_path / "user"
     assert session.appindicator_extension([system, user]) is None
