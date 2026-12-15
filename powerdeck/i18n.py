@@ -161,6 +161,12 @@ SK = {
     "CPU frequency (GHz)": "Frekvencia CPU (GHz)",
     "No data yet: the PowerDeck guard records every 20 s.": "Zatiaľ žiadne údaje: strážca PowerDecku zapisuje každých 20 s.",
     "Profile": "Profil",
+    "Top-bar icon: install {}": "Ikona v hornej lište: nainštaluj {}",
+    "Top-bar icon: turn on the AppIndicator extension": "Ikona v hornej lište: zapni rozšírenie AppIndicator",
+    "Turn on": "Zapnúť",
+    "Log out and back in, then turn it on again.": "Odhlás sa a prihlás, potom ho zapni znova.",
+    "Top-bar icon is on.": "Ikona v hornej lište je zapnutá.",
+    "Log out and back in to see the top-bar icon.": "Ikona v hornej lište sa ukáže po odhlásení a prihlásení.",
 }
 
 
