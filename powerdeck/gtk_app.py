@@ -466,7 +466,7 @@ class App(Adw.Application):
         def done(result):
             rc, _out = result
             if rc == 0:
-                GLib.timeout_add_seconds(2, self._retry_tray)
+                GLib.timeout_add_seconds(3, self._retry_tray)  # the shell needs ~2 s to load it
             elif (win := self._open_window()) is not None:
                 # GNOME only loads a newly installed extension after logging in again
                 win.toast(_("Log out and back in, then turn it on again."))
