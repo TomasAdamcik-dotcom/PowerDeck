@@ -197,7 +197,8 @@ cmd_test() {
     out=$(vssh 'cd ~/PowerDeck && python3 -m pytest -q -p no:cacheprovider 2>&1 | tail -1')
     case "$out" in *failed*|*error*) r FAIL "tests: $out" ;; *) r OK "tests: $out" ;; esac
     if [ "$D" = debian ]; then
-        build='scripts/build-deb.sh >/dev/null && sudo apt-get install -y -qq ./dist/powerdeck_*.deb >/dev/null 2>&1'
+        # no desktop here: the recommended AppIndicator extension would pull GNOME Shell and GDM in
+        build='scripts/build-deb.sh >/dev/null && sudo apt-get install -y -qq --no-install-recommends ./dist/powerdeck_*.deb >/dev/null 2>&1'
         remove='sudo apt-get purge -y -qq powerdeck >/dev/null 2>&1'
     else
         build='scripts/build-rpm.sh >/dev/null 2>&1 && sudo dnf -y -q install ./dist/powerdeck-*.noarch.rpm >/dev/null 2>&1'
