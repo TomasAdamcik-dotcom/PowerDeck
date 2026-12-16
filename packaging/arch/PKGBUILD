@@ -2,7 +2,7 @@
 # missing), or from the release tarball: makepkg -si
 # Maintainer: Tomas Adamcik <82325837+TomasAdamcik-dotcom@users.noreply.github.com>
 pkgname=powerdeck
-pkgver=1.2.0
+pkgver=1.2.1
 pkgrel=1
 pkgdesc="Laptop profiles for GNOME and Cinnamon"
 arch=(any)

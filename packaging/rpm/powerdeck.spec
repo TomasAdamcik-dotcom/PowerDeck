@@ -1,6 +1,6 @@
 # Fedora / RHEL package. Build: scripts/build-rpm.sh (in a Fedora container if rpmbuild is missing)
 Name:           powerdeck
-Version:        1.2.0
+Version:        1.2.1
 Release:        1%{?dist}
 Summary:        Laptop profiles for GNOME and Cinnamon
 License:        GPL-3.0-or-later
@@ -79,6 +79,9 @@ fi
 /usr/share/icons/hicolor/symbolic/apps/powerdeck-history-symbolic.svg
 
 %changelog
+* Wed Dec 16 2026 Tomas Adamcik <82325837+TomasAdamcik-dotcom@users.noreply.github.com> - 1.2.1-1
+- Version shown in the window title
+
 * Tue Dec 15 2026 Tomas Adamcik <82325837+TomasAdamcik-dotcom@users.noreply.github.com> - 1.2.0-1
 - Battery charge in the history graph
 - Opening PowerDeck starts the guard right after installing; top-bar icon extension recommended
