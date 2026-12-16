@@ -14,11 +14,11 @@ batohu s vzdialenou plochou. Rozhodnutia a ich dôvody sú v `SPECIFICATION.md`,
 ## A. Overiť na notebooku — vyžaduje teba
 
 Najdôležitejšie (strážca teraz beží stále):
-- [ ] **Kritická teplota, keď uspanie blokuje aplikácia** (napr. Claude Desktop): dočasný profil s nízkym prahom (napr. warn 40 / critical 45 °C) → notifikácia, druhé meranie o 10 s, `systemctl suspend` zlyhá a strážca použije `pkexec /usr/libexec/powerdeck-suspend`. **Overiť, že polkit to pustí bez hesla aj zo systemd user služby** (akcia `io.github.powerdeck.thermal-suspend`, `allow_active=yes`).
-- [ ] **Uspanie pri 15 % batérie** (RemoteWork, Travel, Rucksack; bez nabíjačky): dočasne so zvýšeným prahom, napr. 80 %, alebo pri vybití. Po prebudení ho znova neuspí, kým nepripojíš nabíjačku alebo batéria nestúpne nad 18 %.
+- [x] **Kritická teplota, keď uspanie blokuje aplikácia** (napr. Claude Desktop): dočasný profil s nízkym prahom (napr. warn 40 / critical 45 °C) → notifikácia, druhé meranie o 10 s, `systemctl suspend` zlyhá a strážca použije `pkexec /usr/libexec/powerdeck-suspend`. **Overiť, že polkit to pustí bez hesla aj zo systemd user služby** (akcia `io.github.powerdeck.thermal-suspend`, `allow_active=yes`). ✓ 2026-12-16 na notebooku: RemoteWork s critical 45 °C ako user služba, blokujúci inhibítor → `systemctl suspend` odmietnuté, `pkexec powerdeck-suspend` bez hesla uspal, po prebudení znova nie.
+- [x] **Uspanie pri 15 % batérie** (RemoteWork, Travel, Rucksack; bez nabíjačky): dočasne so zvýšeným prahom, napr. 80 %, alebo pri vybití. Po prebudení ho znova neuspí, kým nepripojíš nabíjačku alebo batéria nestúpne nad 18 %. ✓ 2026-12-16 na notebooku: prah 80 %, batéria 73 % → uspal; po prebudení 3 min (7 meraní) znova neuspal.
 - [ ] **Po prihlásení / reštarte** beží strážca (`systemctl --user is-active powerdeck-guard`) a ikona je v hornej lište bez okna.
-- [ ] **Odinštalovanie:** aplikuj Rucksack, potom `sudo apt remove powerdeck` → všetko ako pred PowerDeckom (veko, gsettings, Wi‑Fi powersave, power mode, Bluetooth, CPU limity a regulácia), strážca a ikona zastavené. VM ✓ pre veko, power mode, zámok, idle, auto-suspend; Wi‑Fi, BT, turbo a RAPL ešte nie.
-- [ ] **Aktualizácia** na novší `.deb` aktívne nastavenia **nesmie** vrátiť (prerm robí reset len pri „remove“).
+- [x] **Odinštalovanie:** aplikuj Rucksack, potom `sudo apt remove powerdeck` → všetko ako pred PowerDeckom (veko, gsettings, Wi‑Fi powersave, power mode, Bluetooth, CPU limity a regulácia), strážca a ikona zastavené. VM ✓ pre veko, power mode, zámok, idle, auto-suspend; Wi‑Fi, BT, turbo a RAPL ešte nie. ✓ 2026-12-16 na notebooku: po Rucksacku a `apt remove` zhodné so stavom pred PowerDeckom aj Wi‑Fi powersave, Bluetooth, RAPL a regulácia; strážca zastavený. Ikona v lište ale beží ďalej (pozri D).
+- [x] **Aktualizácia** na novší `.deb` aktívne nastavenia **nesmie** vrátiť (prerm robí reset len pri „remove“). ✓ 2026-12-16 vo VM: Rucksack, 1.2.0 → 1.2.1~test, nastavenia ostali.
 
 Drobnosti:
 - [ ] Zrušený `pkexec` dialóg (GUI aj ikona v lište) → chyba sa ukáže a stav ostane konzistentný.
@@ -45,7 +45,7 @@ Drobnosti:
 - [ ] Max Performance: automatický návrat po skončení náročnej úlohy (detekcia procesu); dnes ručne cez Restore.
 - [ ] Editor: samostatné nastavenie veka pre batériu, nabíjačku a dok (dnes jedna hodnota pre všetky).
 - [ ] GUI testy v CI (headless GTK potrebuje balíky na runneri); dnes `scripts/dev-container.sh gui`.
-- [ ] Pri `apt remove` zastaviť bežiacich strážcov používateľov (dnes skončia až pri odhlásení; bez unit súboru `Restart=` zlyháva do limitu).
+- [ ] Pri `apt remove` zastaviť bežiacich strážcov a ikonu v lište (strážca sa už zastaví; ikona beží zo zmazaných súborov do odhlásenia, overené 2026-12-16).
 - [ ] gettext namiesto slovníka v `i18n.py` (až keď sa texty ustália).
 - [ ] USB autosuspend (závisí od HW, root).
 - Zamietnuté / odložené: Flatpak (sandbox bráni `nmcli`/`pkexec`); thermald namiesto vlastnej regulácie; GNOME Remote Login (čierna obrazovka po 30 s timeoute handoveru, Launchpad #2141992 – skúsiť znova po aktualizácii gnome-remote-desktop).
