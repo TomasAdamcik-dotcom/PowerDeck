@@ -4,13 +4,13 @@ Linux workstation profiles for Ubuntu/GNOME. See [SPECIFICATION.md](SPECIFICATIO
 
 ![PowerDeck: RemoteWork active (framed, shown in the title bar), Rucksack selected](docs/screenshot.png)
 
-*RemoteWork is the active profile (accent frame in the list and in the title bar), Rucksack is selected and its contents are shown. Rendered headless without sensors, so status values read “unknown”. Slovak UI: [docs/screenshot-sk.png](docs/screenshot-sk.png). Regenerate with `xvfb-run -a python3 scripts/screenshot.py docs/screenshot.png --active RemoteWork --select Rucksack`.*
+*RemoteWork is the active profile (accent frame in the list, and under the name and version in the title bar), Rucksack is selected and its contents are shown. Rendered headless in a container, so values that need a desktop session or NetworkManager read “unknown”. Slovak UI: [docs/screenshot-sk.png](docs/screenshot-sk.png). History graph (made-up data): [docs/screenshot-history.png](docs/screenshot-history.png). Regenerate with `xvfb-run -a python3 scripts/screenshot.py docs/screenshot.png --active RemoteWork --select Rucksack --height 1000` (`LANGUAGE=sk` for the Slovak one, `--select RemoteWork --history` for the graph).*
 
 See also [future_improvements.md](future_improvements.md) (how to work more efficiently next time).
 
 ## Status (v1.2 – in daily use on a ThinkPad T14s Gen 4)
 
-Profiles for lid, auto-suspend, Wi‑Fi powersave, tethering priority, power mode, display timers/brightness/night light, Bluetooth, CPU limits and a temperature-regulated CPU power limit (Rucksack), whitelisted user-service tasks; thermal/battery guard that starts with the session (suspends on sustained overheating or at 15 % battery with the lid ignored, keeps RDP reachable); GTK4 app with profile editor and a top-bar icon; CLI; `.deb`, `.rpm` and Arch packages; optional profile switching without the admin password (`powerdeck no-password on`, see below). See [TODO.md](TODO.md) for what is left and the real-hardware checklist.
+Profiles for lid, auto-suspend, Wi‑Fi powersave, tethering priority, power mode, display timers/brightness/night light, Bluetooth, CPU limits and a temperature-regulated CPU power limit (Rucksack), whitelisted user-service tasks; thermal/battery guard that starts with the session (suspends on sustained overheating or at 15 % battery with the lid ignored, keeps RDP reachable); GTK4 app with profile editor, a history graph of CPU temperature, frequency and battery charge (7 days) and a top-bar icon; CLI; `.deb`, `.rpm` and Arch packages; optional profile switching without the admin password (`powerdeck no-password on`, see below). See [TODO.md](TODO.md) for what is left and the real-hardware checklist.
 
 ## Requirements and compatibility
 

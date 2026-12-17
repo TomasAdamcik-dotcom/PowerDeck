@@ -1,12 +1,12 @@
 # PowerDeck — stav a čo ostáva
 
-Stav: **v1.0.0** (2026-11-16, prvé verejné vydanie). Beží na ThinkPade T14s Gen 4 (Ubuntu 26.04) ako nainštalovaný `.deb`:
+Stav: **v1.2.1** (2026-12-16; prvé verejné vydanie v1.0.0 2026-11-16). Beží na ThinkPade T14s Gen 4 (Ubuntu 26.04) ako nainštalovaný `.deb`:
 strážca ako služba po prihlásení, ikona v hornej lište, Rucksack s reguláciou teploty overený v
 batohu s vzdialenou plochou. Rozhodnutia a ich dôvody sú v `SPECIFICATION.md`, sekcia 0.
 
 ## Ďalší postup (poradie)
 
-1. **Testy na notebooku** (sekcia A, ~15–20 min), aby bol strážca ako stála služba overený.
+1. **Testy na notebooku** (sekcia A): hlavné body overené 2026-12-16, ostávajú drobnosti.
 2. **Rozhodnutia vlastníka** (sekcia B).
 3. **Revízia GUI** (sekcia C).
 4. **Vylepšenia** (sekcia D), podľa záujmu.
@@ -59,6 +59,14 @@ Drobnosti:
 - [ ] Overiť vo VM s plochou: RDP na Debiane 13 a Fedore; Mint, Manjaro a Zorin len z ISO. Na Mint overiť, že Cinnamon pri zatvorení veka naozaj nič nerobí (`lid-close-*-action nothing`).
 
 ## Hotové
+
+**v1.2.1 (2026-12-16)**
+- Verzia v hlavičke okna za názvom (menším stlmeným písmom).
+- Overené na notebooku: uspanie pri kritickej teplote aj keď ho blokuje iná aplikácia (pkexec bez hesla zo strážcu), uspanie pri slabej batérii bez opakovania po prebudení, odinštalovanie vráti aj Wi‑Fi, Bluetooth, RAPL a reguláciu; vo VM: aktualizácia nechá aktívny profil.
+
+**v1.2.0 (2026-12-15)**
+- Batéria v grafe histórie (čas na napájaní vytieňovaný).
+- Nainštaluješ a ideš: otvorenie PowerDecku spustí strážcu; balíky odporúčajú rozšírenie AppIndicator pre ikonu v lište, okno ponúkne jeho zapnutie.
 
 **Bez admin hesla (2026-11-17, v1.1.0)**
 - `powerdeck no-password on|off|status`: voliteľné polkit pravidlo len pre PowerDeck a admina pri počítači; v README a v poznámkach k vydaniu 1.1.0 (metainfo). Pri vydaní 1.1.0 to uviesť aj v GitHub release notes.

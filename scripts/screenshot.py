@@ -52,6 +52,7 @@ if a.history:
 from gi.repository import GLib, Gtk  # noqa: E402
 
 app = gtk_app.App()
+app._hinted = True  # no top-bar icon hint: the headless session has no AppIndicator extension
 
 
 def select():
