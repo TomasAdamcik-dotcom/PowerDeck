@@ -47,3 +47,19 @@ and `packaging/arch/powerdeck.install`, `scripts/install-helper.sh`, and
   After a test `apply`, always `restore`.
 - For a feature, write 2–3 acceptance criteria and what must *not* happen; turn them into tests.
   Record decisions in the decision log of `SPECIFICATION.md`.
+
+## Release (only when the owner asks for one)
+
+1. Version in `pyproject.toml`, `powerdeck/__init__.py`, `packaging/rpm/powerdeck.spec` (+ `%changelog`),
+   `packaging/arch/PKGBUILD`, and a `<release>` in `data/io.github.powerdeck.PowerDeck.metainfo.xml`.
+2. Docs, every release:
+   - README: regenerate `docs/screenshot.png`, `docs/screenshot-sk.png` (`LANGUAGE=sk`) and
+     `docs/screenshot-history.png` (`--select RemoteWork --history`) with `scripts/screenshot.py
+     --active RemoteWork --select Rucksack --height 1000` in the dev container; look at them; update
+     the status heading, the feature list and the caption if anything they show changed.
+   - `TODO.md`: the "Stav" line, tick what was verified, a "Hotové" entry for the version.
+   - `SPECIFICATION.md`: the "Stav" line at the top, decision-log rows for the release's decisions.
+3. Tests: pytest, `scripts/dev-container.sh all`, and the VMs/compat matrix for what the release touches.
+4. Build `scripts/build-deb.sh`, `build-rpm.sh`, `build-arch.sh`; notes with SHA-256 in `dist/notes-<v>.md`.
+5. Merge into `develop`, push; then `main` fast-forward, tag `v<version>`, push, `gh release create`
+   with the three packages and the notes. Shut down VMs and remove worktrees afterwards.
