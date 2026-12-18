@@ -8,9 +8,9 @@ Linux workstation profiles for Ubuntu/GNOME. See [SPECIFICATION.md](SPECIFICATIO
 
 See also [future_improvements.md](future_improvements.md) (how to work more efficiently next time).
 
-## Status (v1.2 – in daily use on a ThinkPad T14s Gen 4)
+## Status (v1.3 – in daily use on a ThinkPad T14s Gen 4)
 
-Profiles for lid, auto-suspend, Wi‑Fi powersave, tethering priority, power mode, display timers/brightness/night light, Bluetooth, CPU limits and a temperature-regulated CPU power limit (Rucksack), whitelisted user-service tasks; thermal/battery guard that starts with the session (suspends on sustained overheating or at 15 % battery with the lid ignored, keeps RDP reachable); GTK4 app with profile editor, a history graph of CPU temperature, frequency and battery charge (7 days) and a top-bar icon; CLI; `.deb`, `.rpm` and Arch packages; optional profile switching without the admin password (`powerdeck no-password on`, see below). See [TODO.md](TODO.md) for what is left and the real-hardware checklist.
+Profiles for lid, auto-suspend, Wi‑Fi powersave, tethering priority, power mode, display timers/brightness/night light, Bluetooth, CPU limits and a temperature-regulated CPU power limit (Rucksack), whitelisted user-service tasks; thermal/battery guard that starts with the session (suspends on sustained overheating or at 15 % battery with the lid ignored, keeps RDP reachable); GTK4 app with profile editor, a history graph of CPU temperature, frequency and battery charge (7 days) and a top-bar icon; CLI; `.deb`, `.rpm` and Arch packages; optional profile switching without the admin password (padlock button in the title bar or `powerdeck no-password on`, see below). See [TODO.md](TODO.md) for what is left and the real-hardware checklist.
 
 ## Requirements and compatibility
 
@@ -51,7 +51,7 @@ The top-bar icon on GNOME needs the AppIndicator extension: Ubuntu, Zorin OS and
 
 ## Switch profiles without the admin password (optional, new in 1.1)
 
-Changing the lid or CPU settings goes through a small root helper and asks for the admin password (polkit remembers it for a few minutes). If you switch profiles often, you can turn the prompt off:
+Changing the lid or CPU settings goes through a small root helper and asks for the admin password (polkit remembers it for a few minutes). If you switch profiles often, you can turn the prompt off with the padlock button in the window's title bar (next to the graph button; open padlock = no password; it explains the trade-off before asking for the password one last time), or from the command line:
 
 ```bash
 powerdeck no-password on       # asks for the password one last time

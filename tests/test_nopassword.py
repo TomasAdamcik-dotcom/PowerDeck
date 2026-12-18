@@ -1,8 +1,10 @@
 """`powerdeck no-password`: opt-in polkit rule, written and removed only by its own root program."""
+import ast
 import os
 import re
 import subprocess
 import sys
+import textwrap
 from pathlib import Path
 
 import pytest
@@ -131,3 +133,21 @@ def test_every_package_removal_deletes_the_rule():
               "scripts/install-helper.sh"):
         assert f"{PATH} {PATH}.tmp" in (REPO / f).read_text(), f
     assert f"NOPASSWORD={PATH}\n" in (REPO / "scripts/install.sh").read_text()
+
+
+def test_button_state_follows_the_rule():
+    # on: pressed, open padlock; off: released, closed padlock; unknown (no pkcheck): hidden
+    assert nopassword.button_state(nopassword.ON) == (True, True, "changes-allow-symbolic")
+    assert nopassword.button_state(nopassword.OFF) == (True, False, "changes-prevent-symbolic")
+    assert nopassword.button_state(nopassword.UNKNOWN)[0] is False
+
+
+def test_gui_texts_are_translated():
+    from powerdeck import i18n
+    src = open(os.path.join(os.path.dirname(__file__), "..", "powerdeck", "gtk_app.py"), encoding="utf-8").read()
+    start = src.rindex("\n", 0, src.index("def _show_nopw")) + 1
+    block = textwrap.dedent(src[start:src.rindex("\n", 0, src.index("def toast", start))])
+    texts = [n.args[0].value for n in ast.walk(ast.parse(block)) if isinstance(n, ast.Call)
+             and getattr(n.func, "id", "") == "_" and isinstance(n.args[0], ast.Constant)]
+    assert len(texts) >= 7
+    assert all(t in i18n.SK for t in texts), [t for t in texts if t not in i18n.SK]

@@ -1,6 +1,6 @@
 # PowerDeck — stav a čo ostáva
 
-Stav: **v1.2.1** (2026-12-16; prvé verejné vydanie v1.0.0 2026-11-16). Beží na ThinkPade T14s Gen 4 (Ubuntu 26.04) ako nainštalovaný `.deb`:
+Stav: **v1.3.0** (2026-12-18; prvé verejné vydanie v1.0.0 2026-11-16). Beží na ThinkPade T14s Gen 4 (Ubuntu 26.04) ako nainštalovaný `.deb`:
 strážca ako služba po prihlásení, ikona v hornej lište, Rucksack s reguláciou teploty overený v
 batohu s vzdialenou plochou. Rozhodnutia a ich dôvody sú v `SPECIFICATION.md`, sekcia 0.
 
@@ -59,6 +59,9 @@ Drobnosti:
 - [ ] Overiť vo VM s plochou: RDP na Debiane 13 a Fedore; Mint, Manjaro a Zorin len z ISO. Na Mint overiť, že Cinnamon pri zatvorení veka naozaj nič nerobí (`lid-close-*-action nothing`).
 
 ## Hotové
+
+**v1.3.0 (2026-12-18)**
+- Zámok v hlavičke okna zapína/vypína prepínanie profilov bez hesla (vysvetlí kompromis, zrušené heslo nič nezmení). Overené na notebooku.
 
 **v1.2.1 (2026-12-16)**
 - Verzia v hlavičke okna za názvom (menším stlmeným písmom).

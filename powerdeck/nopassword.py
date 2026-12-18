@@ -28,6 +28,16 @@ def set_enabled(on: bool, run: Runner = system_runner) -> tuple[int, str]:
     return run(["pkexec", commands.NOPASSWORD_PATH, "on" if on else "off"])
 
 
+PKEXEC_DISMISSED = 126  # the password dialog was cancelled
+
+
+def button_state(state: str) -> tuple[bool, bool, str]:
+    """Title-bar toggle for a status: (visible, active, icon). Hidden when pkcheck is missing."""
+    if state == ON:
+        return True, True, "changes-allow-symbolic"
+    return state == OFF, False, "changes-prevent-symbolic"
+
+
 TEXT = {
     ON: "In this session, profiles change without the admin password.\n"
         "Ask again: powerdeck no-password off",
