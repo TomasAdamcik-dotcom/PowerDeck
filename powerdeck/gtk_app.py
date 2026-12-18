@@ -16,7 +16,7 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw, Gdk, Gio, GLib, Gtk, Pango  # noqa: E402
 
-from . import __version__, backends, desktop, engine, session  # noqa: E402
+from . import __version__, backends, desktop, engine, nopassword, session  # noqa: E402
 from .describe import Item, describe  # noqa: E402
 from .gtk_editor import ProfileEditor  # noqa: E402
 from .history_view import HistoryPanel  # noqa: E402
@@ -117,6 +117,7 @@ class MainWindow(Adw.ApplicationWindow):
         self.connect("notify::visible", lambda *_a: self.get_visible() and self.refresh_status())
 
         self.refresh_status()
+        self._refresh_nopw()
         self._select_active()
         GLib.timeout_add_seconds(STATUS_INTERVAL_S, self._tick)
         GLib.timeout_add_seconds(MONITOR_INTERVAL_S, self._monitor_tick)
@@ -146,6 +147,10 @@ class MainWindow(Adw.ApplicationWindow):
         header.pack_start(new_btn)
         header.pack_start(self.edit_btn)
         header.pack_start(self.history_btn)
+        self.nopw_btn = Gtk.ToggleButton(visible=False)  # shown once pkcheck answered
+        self._nopw_sync = False  # True while the code (not a click) sets the button
+        self.nopw_btn.connect("toggled", self._on_nopw_toggled)
+        header.pack_start(self.nopw_btn)
         return Adw.NavigationPage(title=_("Profiles"), child=Gtk.ScrolledWindow(child=self.listbox))
 
     def _build_content(self) -> Adw.PreferencesPage:
@@ -397,6 +402,56 @@ class MainWindow(Adw.ApplicationWindow):
         tray = getattr(self.get_application(), "tray", None)
         if tray is not None:
             tray.refresh()
+
+    # -- switching profiles without the admin password (powerdeck no-password on|off)
+    def _refresh_nopw(self):
+        _in_background(nopassword.status, self._show_nopw, lambda _e: self._show_nopw(nopassword.UNKNOWN))
+
+    def _show_nopw(self, state: str):
+        visible, active, icon = nopassword.button_state(state)
+        self._nopw_sync = True
+        self.nopw_btn.set_active(active)
+        self._nopw_sync = False
+        self.nopw_btn.set_icon_name(icon)
+        self.nopw_btn.set_visible(visible)
+        self.nopw_btn.set_tooltip_text(
+            _("Profiles change without the admin password. Click to ask for it again.") if active else
+            _("Changing profiles asks for the admin password. Click to stop asking at this computer."))
+
+    def _on_nopw_toggled(self, btn):
+        if self._nopw_sync:
+            return
+        on = btn.get_active()
+        self._show_nopw(nopassword.OFF if on else nopassword.ON)  # unchanged until it is done
+        if not on:
+            self._set_nopw(False)
+            return
+        dlg = Adw.AlertDialog(
+            heading=_("Switch profiles without the admin password?"),
+            body=_("For administrators sitting at this computer, PowerDeck then changes the lid, "
+                   "CPU turbo, the CPU frequency cap and the temperature regulation without asking. "
+                   "Any program running under your account could change these settings too, for "
+                   "example keep the laptop awake with the lid closed; it cannot run anything else "
+                   "as root. Over SSH the password is still asked. The password is asked one last time now."))
+        dlg.add_response("cancel", _("Cancel"))
+        dlg.add_response("on", _("Turn on"))
+        dlg.set_response_appearance("on", Adw.ResponseAppearance.SUGGESTED)
+        dlg.connect("response", lambda _d, r: r == "on" and self._set_nopw(True))
+        dlg.present(self)
+
+    def _set_nopw(self, on: bool):
+        self.nopw_btn.set_sensitive(False)
+        _in_background(lambda: nopassword.set_enabled(on), lambda r: self._nopw_done(on, *r),
+                       lambda e: self._nopw_done(on, 1, str(e)))
+
+    def _nopw_done(self, on: bool, rc: int, out: str):
+        self.nopw_btn.set_sensitive(True)
+        if rc == 0:
+            self.toast(_("Profiles change without the admin password.") if on else
+                       _("Changing profiles asks for the admin password again."))
+        elif rc != nopassword.PKEXEC_DISMISSED:
+            self.error(_("Something went wrong"), out or f"pkexec: {rc}")
+        self._refresh_nopw()
 
     def toast(self, msg):
         self.toasts.add_toast(Adw.Toast(title=msg))

@@ -164,6 +164,23 @@ SK = {
     "Top-bar icon: install {}": "Ikona v hornej lište: nainštaluj {}",
     "Top-bar icon: turn on the AppIndicator extension": "Ikona v hornej lište: zapni rozšírenie AppIndicator",
     "Turn on": "Zapnúť",
+    "Profiles change without the admin password. Click to ask for it again.":
+        "Profily sa prepínajú bez hesla správcu. Kliknutím sa bude znova pýtať.",
+    "Changing profiles asks for the admin password. Click to stop asking at this computer.":
+        "Prepnutie profilu pýta heslo správcu. Kliknutím sa pri tomto počítači prestane pýtať.",
+    "Switch profiles without the admin password?": "Prepínať profily bez hesla správcu?",
+    "For administrators sitting at this computer, PowerDeck then changes the lid, "
+    "CPU turbo, the CPU frequency cap and the temperature regulation without asking. "
+    "Any program running under your account could change these settings too, for "
+    "example keep the laptop awake with the lid closed; it cannot run anything else "
+    "as root. Over SSH the password is still asked. The password is asked one last time now.":
+        "Správcom, ktorí sedia pri tomto počítači, potom PowerDeck mení veko, turbo CPU, limit "
+        "frekvencie CPU a reguláciu teploty bez pýtania. Tieto nastavenia by mohol zmeniť aj "
+        "ktorýkoľvek program spustený pod tvojím účtom, napríklad nechať notebook bežať so "
+        "zavretým vekom; nič iné ako root spustiť nemôže. Cez SSH sa heslo pýta naďalej. "
+        "Teraz sa heslo spýta poslednýkrát.",
+    "Profiles change without the admin password.": "Profily sa prepínajú bez hesla správcu.",
+    "Changing profiles asks for the admin password again.": "Prepnutie profilu znova pýta heslo správcu.",
     "Log out and back in, then turn it on again.": "Odhlás sa a prihlás, potom ho zapni znova.",
     "Top-bar icon is on.": "Ikona v hornej lište je zapnutá.",
     "Log out and back in to see the top-bar icon.": "Ikona v hornej lište sa ukáže po odhlásení a prihlásení.",
