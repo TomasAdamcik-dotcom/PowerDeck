@@ -68,6 +68,7 @@ def select():
     if a.history:
         w.history_btn.set_active(True)
         w.history.graph.range_dd.set_selected(1)  # 6 hours: shows the switches and the gap
+    w._show_nopw("off")  # the padlock: headless there is no pkcheck, which would hide it
     GLib.timeout_add(2500, snap, w)  # let the 2 s monitor tick fill in values
     return False
 
